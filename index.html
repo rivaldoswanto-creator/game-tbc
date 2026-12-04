@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOSS TBC: Eradikasi TBC</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🫁</text></svg>">
+<style>
+:root{--bg:#fff3f8;--ink:#3b1d3f;--pink:#ff5fa2;--grape:#8b5cf6;--lemon:#ffd84d;--mint:#3ddbb0;--sky:#5ec8ff;--paper:#fff;--soft:#ffe3ef;--tx:#3b1d3f;--mut:#7a5d86;--pri:#ff5fa2;--pri2:#ffe3ef;--bd:#3b1d3f;--bad:#e5173f;--warn:#ffd84d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;min-height:100%}
+::selection{background:var(--lemon)}
+main{max-width:560px;margin:0 auto;padding:12px 16px 16px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:10px 0 6px;font-weight:900}h2{font-size:19px;margin:0;font-weight:900}p{color:var(--mut);line-height:1.5;margin:6px 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:14px 16px 0}
+.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.dots i{animation:dot 1.2s ease-in-out infinite;font-style:normal}
+.dots i:nth-child(2){animation-delay:.2s}
+.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}
+#musBtn{border:2px solid var(--ink);background:var(--paper);border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);flex:none}
+.brand{font-weight:900;font-size:20px}.brand b{color:var(--pink)}
+.topbar .pill{font-size:12px;padding:4px 12px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:16px;margin:12px 0;box-shadow:4px 4px 0 var(--ink)}
+.card.r0{background:#fff6d6}.card.r1{background:#e3fbf3}.card.r2{background:#dff2ff}.card.r3{background:#ffe9ef}.card.r4{background:#efe6ff}
+button,input{font:inherit}
+.btn{background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:13px 24px;font-weight:900;font-size:16px;width:100%;cursor:pointer;margin-top:10px;box-shadow:0 5px 0 var(--ink);transition:transform .05s,box-shadow .05s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.55}
+input.name{width:100%;padding:12px 16px;border-radius:999px;border:3px solid var(--ink);background:var(--paper);color:var(--tx);margin-top:8px}
+input:focus{outline:3px solid var(--sky);outline-offset:1px}
+.badge{display:inline-block;font-size:12px;font-weight:900;padding:5px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--lemon)}
+.minis{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.mini{flex:1 1 28%;text-align:center;font-weight:900;font-size:13px;padding:10px 6px;border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);transform:rotate(var(--r,0deg));animation:floaty 4.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(var(--r,0deg)) translateY(-4px)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.pill{background:var(--lemon);padding:6px 12px;border-radius:999px;font-weight:800;border:3px solid var(--ink)}
+.bar{height:12px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);width:100%;transition:width 1s linear}
+#ws{display:grid;gap:4px;touch-action:none;user-select:none;margin:10px 0}
+.c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--ink);border-radius:8px;font-weight:900;font-size:clamp(11px,3.6vw,18px);cursor:pointer}
+.c.s{background:var(--lemon);color:var(--ink)}.c.f{background:var(--mint);color:var(--ink)}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.wline{border-top:3px solid var(--ink);margin:14px 0 10px}.words span{padding:5px 10px;border-radius:999px;background:var(--pink);border:2px solid var(--ink);font-size:13px;font-weight:700;color:var(--ink)}.words span:nth-child(5n+2){background:var(--grape);color:#fff}.words span:nth-child(5n+3){background:var(--lemon)}.words span:nth-child(5n+4){background:var(--mint)}.words span:nth-child(5n+5){background:var(--sky)}
+#wl span:nth-child(odd){transform:rotate(-2deg)}
+#wl span:nth-child(even){transform:rotate(2deg)}.words span.ok{background:var(--mint);color:var(--ink);text-decoration:line-through}
+#cw{display:grid;gap:4px;margin:10px auto;max-width:380px}
+.x{aspect-ratio:1;position:relative;min-width:28px}.x input{width:100%;height:100%;text-align:center;text-transform:uppercase;font-weight:900;font-size:16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--tx);padding:0}
+.x b{position:absolute;top:1px;left:3px;font-size:9px;pointer-events:none;color:var(--mut)}
+.x input.ok{background:var(--mint);color:var(--ink);border-color:var(--ink)}
+.clues p{margin:3px 0;font-size:14px;padding:6px 10px;border-radius:10px;font-weight:700}
+.clues p.cl-a{background:var(--lemon);color:var(--ink)}
+.clues p.cl-d{background:var(--grape);color:#fff}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:10px 56px;position:relative}#mlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}#mlines line{stroke:var(--ink);stroke-width:3}.m button{padding:12px 8px;border-radius:16px;border:3px solid var(--ink);background:var(--paper);color:var(--tx);font-size:13px;font-weight:700;line-height:1.3;cursor:pointer;min-height:56px;box-shadow:3px 3px 0 var(--ink);transition:transform .05s,box-shadow .05s}
+.m button:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink)}
+.m button.sel{border-color:var(--ink);background:var(--lemon)}.m button.done{background:var(--mint);color:var(--ink);border-color:var(--ink)}.m button.err{border-color:var(--bad);background:var(--soft)}
+.qn{text-align:center;font-weight:800;color:var(--mut)}
+.q{font-size:20px;font-weight:900;line-height:1.35;text-align:center;margin:10px 0 14px;padding:10px 4px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf button{padding:18px 8px;font-size:18px;font-weight:900;border:3px solid var(--ink);border-radius:20px;cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink)}
+.tf .fk{background:var(--mint)}.tf .mt{background:var(--lemon)}
+.tf button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.tf button.ok{outline:5px solid #1fa971}.tf button.no{background:var(--soft);outline:5px solid var(--bad)}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0;min-height:48px}
+.slot{width:36px;height:44px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tile{width:44px;height:48px;border:3px solid var(--ink);border-radius:12px;background:var(--lemon);font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--ink);color:var(--ink);padding:0}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tile:disabled{opacity:.25;box-shadow:none}
+.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.sub{display:flex;gap:10px}.sub .btn{margin-top:6px;font-size:14px;padding:10px}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px solid var(--soft);font-size:14px}td:last-child{text-align:right;font-weight:900}
+.big{font-size:44px;font-weight:900;color:var(--pink);text-align:center;margin:4px 0}
+.eq{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:96px;padding:8px 0}
+.center-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;text-align:center}
+.eq i{width:16px;height:20px;border:3px solid var(--ink);border-radius:10px;animation:eq .6s ease-in-out infinite alternate}
+.eq i:nth-child(1){background:var(--pink);animation-delay:0s}
+.eq i:nth-child(2){background:var(--grape);animation-delay:.12s}
+.eq i:nth-child(3){background:var(--lemon);animation-delay:.24s}
+.eq i:nth-child(4){background:var(--sky);animation-delay:.36s}
+.eq i:nth-child(5){background:var(--mint);animation-delay:.48s}
+@keyframes eq{from{height:20px}to{height:88px}}
+.stat{display:flex;gap:8px}.stat div{flex:1;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:8px;text-align:center}.stat b{display:block;font-size:20px;font-weight:900}
+.stat.s5{gap:5px}.stat.s5 div{font-size:10px;padding:6px 2px;border-radius:12px}.stat.s5 b{font-size:18px}
+.players{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pc{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px}
+.pc .av{width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:3px 3px 0 var(--ink)}
+.pc .nm{font-size:12px;font-weight:700;text-align:center;line-height:1.2;word-break:break-word}
+.pc.me .av{outline:3px solid var(--pink);outline-offset:2px}
+.me-tag{font-size:10px;font-weight:900;background:var(--lemon);border:2px solid var(--ink);border-radius:99px;padding:1px 8px}
+.av-sm{display:inline-flex;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);align-items:center;justify-content:center;font-size:15px;vertical-align:middle;margin-right:4px}
+.chg{font:inherit;font-size:11px;font-weight:900;background:var(--lemon);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:2px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.chg:active{transform:translate(2px,2px);box-shadow:none}
+.podium{display:flex;align-items:flex-end;gap:8px;justify-content:center;margin:14px 0 6px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
+.pod .medal{font-size:26px;line-height:1}
+.pod .ps{font-size:13px;font-weight:900}
+.pod .step{width:100%;border:3px solid var(--ink);border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
+.p1 .step{height:92px;background:var(--lemon)}
+.p2 .step{height:66px;background:#e8e8f0}
+.p3 .step{height:46px;background:#f0b27a}
+.tmx{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.hide{display:none}
+@media(min-width:768px){
+main,.topbar{max-width:920px}
+body{font-size:17px}
+h1{font-size:48px}
+h2{font-size:24px}
+.card{padding:24px;border-radius:28px}
+.btn{font-size:18px;padding:16px 32px}
+input.name{padding:14px 20px;font-size:17px}
+.c{font-size:18px}
+#ws{max-width:min(520px,calc(100vh - 300px));margin:10px auto}
+#cw{max-width:560px}
+.x input{font-size:20px}
+.x b{font-size:11px}
+.clues p{font-size:16px;padding:8px 14px}
+.m button{font-size:16px;min-height:72px;padding:16px 12px}
+.m{gap:12px 120px}
+.words span{font-size:15px;padding:7px 14px}
+.pc{width:84px}
+.pc .av{width:72px;height:72px;font-size:38px}
+.pc .nm{font-size:14px}
+.big{font-size:56px}
+.stat b{font-size:24px}
+.stat.s5 b{font-size:22px}
+.stat.s5 div{font-size:12px}
+.mini{font-size:15px;padding:12px 8px}
+td{font-size:16px;padding:10px 6px}
+.eq{height:120px}
+.eq i{width:20px}
+.pod .medal{font-size:32px}
+.pod .ps{font-size:15px}
+.p1 .step{height:110px;font-size:36px}
+.p2 .step{height:80px;font-size:32px}
+.p3 .step{height:56px;font-size:30px}
+.q{font-size:26px}
+.tf button{font-size:22px;padding:22px}
+.slot{width:46px;height:56px;font-size:26px}
+.tile{width:56px;height:60px;font-size:26px}
+}
+</style></head><body><header class="topbar"><span class="brand">🫁 <b>TBC</b></span><span style="display:flex;gap:8px;align-items:center"><span class="pill">Eradikasi TBC</span><button id="musBtn" title="Musik on/off">🔊</button></span></header><main id="app"></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,getDoc,getDocs,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== ISI BAGIAN INI ======
+const firebaseConfig={
+  apiKey:"AIzaSyBgSsKshJsFqjsuSzH9WCC7lwxnaOCchoY",
+  authDomain:"games-60ebc.firebaseapp.com",
+  projectId:"games-60ebc",
+  storageBucket:"games-60ebc.firebasestorage.app",
+  messagingSenderId:"458035515745",
+  appId:"1:458035515745:web:8755e2f144c5c13cc73520"};
+const HOST_PIN="2806"; // buka web dengan ?host=2806 untuk jadi host
+// ============================
+
+const hostOK=new URLSearchParams(location.search).get('host')===HOST_PIN;
+if(hostOK){try{localStorage.setItem('tbc-host-v1','1')}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}
+let hostSaved=false;try{hostSaved=localStorage.getItem('tbc-host-v1')==='1'}catch(e){}
+const isHost=hostOK||hostSaved;
+let fs=null,uidV=null;
+try{const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);uidV=(await signInAnonymously(auth)).user.uid}catch(e){console.error(e);window.fbErr=(e.code||e.message||String(e));fs=null}
+const sd=d=>({id:d.id,exists:d.exists(),data:()=>d.data()});
+const dbShim={collection:c=>({
+  doc:id=>({id,set:(x,opts)=>setDoc(doc(fs,c,id),x,opts),delete:()=>deleteDoc(doc(fs,c,id)),get:async()=>sd(await getDoc(doc(fs,c,id))),
+    onSnapshot:(n,e)=>onSnapshot(doc(fs,c,id),s=>n(sd(s)),e)}),
+  get:async()=>({docs:(await getDocs(collection(fs,c))).docs.map(sd)}),
+  onSnapshot:(n,e)=>onSnapshot(collection(fs,c),s=>n({docs:s.docs.map(sd)}),e)})};
+window.claude={use:async n=>{if(!fs)return null;
+  if(n==='db')return dbShim;
+  if(n==='user')return {id:async()=>uidV,isOwner:async()=>isHost};
+  return null}};
+</script>
+<script type="module">
+// waktu tiap game (detik): Cari Kata, TTS, Cocokkan, Mitos/Fakta, Susun Kata
+const TIMES=[45,45,45,45,45];
+const NG=TIMES.length;
+const TT=()=>TIMES[gi]||45;
+const KELAS=35;
+const $=s=>document.querySelector(s), app=$('#app');
+const zero=()=>Array(NG).fill(0);
+let name='',scores=zero(),tms=zero(),gi=0,left=45,tm=null,db=null,uid=null;
+
+// ---- data ----
+const WORDS=['BATUK','DAHAK','KUMAN','PARU','OBAT','MASKER','SKRINING','SEMBUH','DEMAM','VAKSIN'];
+const SZ=12;
+const CROSS=[
+ {n:6,r:3,c:0,d:'a',a:'ERADIKASI',t:'Menghapus penyakit hingga tidak ada lagi'},
+ {n:2,r:0,c:4,d:'d',a:'KERINGAT',t:'Gejala TBC: keluar banyak ... pada malam hari'},
+ {n:9,r:7,c:4,d:'a',a:'TUNTAS',t:'Obat TBC harus diminum sampai ...'},
+ {n:5,r:2,c:0,d:'d',a:'SEMBUH',t:'Hasil jika pengobatan dijalani sampai selesai'},
+ {n:3,r:0,c:7,d:'d',a:'VAKSIN',t:'Diberikan pada bayi untuk melindungi dari TBC berat'},
+ {n:7,r:6,c:0,d:'a',a:'UDARA',t:'Jalur penularan TBC dari orang ke orang'},
+ {n:1,r:0,c:2,d:'d',a:'DEMAM',t:'Gejala TBC: suhu badan naik, terutama sore atau malam'},
+ {n:8,r:6,c:8,d:'d',a:'BATUK',t:'Gejala utama TBC; jika lebih dari dua minggu harus diperiksa'},
+ {n:10,r:10,c:4,d:'a',a:'DAHAK',t:'Lendir dari paru-paru yang diperiksa di laboratorium'},
+ {n:4,r:1,c:6,d:'a',a:'PARU',t:'Organ pernapasan yang paling sering diserang TBC'}];
+const PAIRS=[['Tuberkulosis','Penyakit paru-paru akibat kuman yang menular lewat udara'],
+ ['Batuk berdahak','Gejala utama TBC; jika lebih dari dua minggu harus periksa'],
+ ['Dahak','Lendir dari paru-paru yang diperiksa di laboratorium'],
+ ['Masker','Dipakai penderita agar kuman tidak menyebar saat batuk'],
+ ['Obat TBC','Harus diminum teratur sekitar enam bulan sampai tuntas'],
+ ['Vaksin','Diberikan pada bayi baru lahir untuk melindungi dari TBC berat'],
+ ['Skrining','Pemeriksaan dini untuk menemukan penderita TBC'],
+ ['Keringat malam','Gejala TBC: keluar keringat banyak saat tidur'],
+ ['Ventilasi','Udara rumah yang mengalir baik mencegah penularan'],
+ ['Rontgen dada','Foto paru untuk melihat kerusakan akibat TBC']];
+// pernyataan Mitos atau Fakta: [teks, true = Fakta]
+const FACTS=[
+ ['TBC menular lewat udara saat penderita batuk atau bersin.',true],
+ ['TBC adalah penyakit keturunan.',false],
+ ['Batuk lebih dari dua minggu perlu diperiksa ke fasilitas kesehatan.',true],
+ ['TBC menular lewat berjabat tangan atau berbagi piring.',false],
+ ['TBC bisa sembuh jika minum obat teratur sampai tuntas.',true],
+ ['Obat boleh dihentikan begitu batuk sudah hilang.',false],
+ ['TBC hanya bisa menyerang paru-paru.',false],
+ ['Pengobatan TBC bisa didapat di Puskesmas.',true],
+ ['Penderita TBC harus dijauhi.',false],
+ ['Memakai masker saat batuk membantu mencegah penularan.',true]];
+// kata acak: [kata, petunjuk]
+const SCR=[
+ ['GEJALA','Tanda penyakit yang dirasakan penderita'],
+ ['MENULAR','Berpindah dari satu orang ke orang lain'],
+ ['PUSKESMAS','Tempat berobat TBC yang dekat dengan rumah'],
+ ['STIGMA','Pandangan buruk yang membuat penderita dijauhi'],
+ ['RONTGEN','Foto dada untuk melihat kondisi paru'],
+ ['KONTROL','Datang rutin ke petugas kesehatan selama pengobatan'],
+ ['SEHAT','Keadaan tubuh yang tidak sakit'],
+ ['DOKTER','Orang yang memeriksa dan memberi obat'],
+ ['IMUNITAS','Daya tahan tubuh melawan kuman'],
+ ['VENTILASI','Lubang udara agar rumah tidak pengap']];
+
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---- rules ----
+const RULES=[
+ {t:'Game 1: Cari Kata (maksimal 100 poin)',items:['Cari 10 kata tentang TBC di dalam kotak huruf.','Ketuk huruf pertama kata, lalu ketuk huruf terakhirnya.','Kata bisa mendatar, menurun, atau miring, dan bisa terbaca dari depan maupun dari belakang.','Kata yang benar berubah hijau dan dicoret dari daftar. Kata yang salah tidak mengurangi poin.']},
+ {t:'Game 2: TTS (maksimal 100 poin)',items:['Isi kotak-kotak kosong dengan jawaban yang sesuai petunjuk.','Ketuk kotak untuk memilih, lalu ketik hurufnya.','Jawaban yang benar berubah hijau dan terkunci.','Tekan Backspace di keyboard untuk menghapus huruf, tanpa klik kotaknya dulu.']},
+ {t:'Game 3: Cocokkan (maksimal 100 poin)',items:['Cocokkan istilah di kiri dengan penjelasannya di kanan.','Ketuk satu istilah, lalu ketuk penjelasannya.','Pasangan yang benar berubah hijau dan terkunci. Pasangan yang salah tidak mengurangi poin.']},
+ {t:'Game 4: Mitos atau Fakta (maksimal 100 poin)',items:['Akan muncul 10 pernyataan tentang TBC, satu per satu.','Ketuk FAKTA jika pernyataan benar, atau MITOS jika pernyataan salah.','Tiap pernyataan hanya punya satu kesempatan, lalu langsung lanjut ke berikutnya.','Setiap jawaban benar mendapat 10 poin. Jawaban salah tidak mengurangi poin.']},
+ {t:'Game 5: Susun Kata (maksimal 100 poin)',items:['Ada 10 kata tentang TBC dengan huruf yang diacak. Petunjuk ada di atas.','Ketuk huruf sesuai urutan untuk menyusun kata yang benar.','Salah susun? Kotak bergetar lalu huruf diulang. Ketuk Hapus untuk membatalkan satu huruf.','Buntu? Ketuk Lewati untuk pindah ke kata berikutnya (tanpa poin).','Setiap kata yang benar mendapat 10 poin.']}];
+const rulesHtml=i=>`<div class="card r${i}"><h2>📋 ${RULES[i].t}</h2><ol style="margin:8px 0 0;padding-left:20px;line-height:1.5">${RULES[i].items.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+
+// ---- karakter pemain ----
+const CHARS=['🦊','🐼','🐸','🦁','🐯','🐵','🐶','🐱','🦄','🐳','🦉','🐢','🐙','🦋','🐝','🦖','🐧','🦝','🐨','🦔','🦠','💊','🍀','⭐','🐫','🐮','🐬','🦚'];
+const PALS=['#ffd84d','#3ddbb0','#5ec8ff','#ff9ecf','#cbbcff','#fff1f7'];
+const h32=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const charFor=id=>CHARS[h32(id)%CHARS.length];
+const palFor=id=>PALS[h32(id+'~')%PALS.length];
+const chOf=r=>typeof r.ch==='number'?CHARS[r.ch]:charFor(r.id);
+
+// ---- shell ----
+const BR=8; // jeda antar game (detik)
+const SES_TTL=15*60*1000; // sesi dianggap basi setelah 15 menit
+let t0=null,running=-1,curFin=null,deadline=0,started=false,solo=false,isHost=false,players=[],orch=null;
+let lastT0=null,lastMsg='',lastPts=0,docT0=null,runAt=0;
+let restoring=false,restoreCh=null,phase='intro',prog=null;
+const SAVE_KEY='tbc-save-v2';
+function save(){try{const me=players.find(p=>p.id===uid);localStorage.setItem(SAVE_KEY,JSON.stringify({name,uid,solo,isHost,ch:me&&typeof me.ch==='number'?me.ch:(restoreCh!=null?restoreCh:null),scores,tms,gi,t0,docT0,phase,lastMsg,lastPts,prog,savedAt:Date.now()}))}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.name?s:null}catch(e){return null}}
+function saveProg(kind,data){prog={gi,t0,kind,data};save()}
+function getProg(kind){return prog&&prog.gi===gi&&prog.t0===t0&&prog.kind===kind?prog.data:null}
+function head(title,pts){return `<div class="top"><span class="pill">${title}</span><span class="pill" id="tl">${left}s</span></div><div class="bar"><i id="bar" style="width:${left/TT()*100}%"></i></div>`}
+function startTimer(fn){clearInterval(tm);curFin=fn;tm=setInterval(()=>{left=Math.max(0,Math.ceil((deadline-Date.now())/1000));const t=$('#tl');if(t)t.textContent=left+'s';const b=$('#bar');if(b)b.style.width=(left/TT()*100)+'%';if(left<=0){clearInterval(tm);fn()}},250)}
+function setPts(p){if(p>(scores[gi]||0))tms[gi]=Math.max(0,Math.min(TT()*1000,Date.now()-t0));scores[gi]=p;save()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- musik (Web Audio, tanpa file) ----
+let AC=null,musTimer=null,curTrack=null,lastTrack=null,musMuted=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,type,v){if(!AC||musMuted)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+const TRACKS={
+ lobby:{bpm:96,mel:[523,659,784,659,880,784,659,587],bass:[131,196,220,175],type:'triangle',vol:.09},
+ bersiap:{bpm:132,mel:[523,587,659,784,880,784,659,587],bass:[131,131,196,196],type:'square',vol:.05},
+ game:{bpm:150,mel:[659,784,880,784,659,587,659,523],bass:[131,196,220,175],type:'square',vol:.045},
+ finish:{bpm:112,mel:[523,659,784,1047,784,659,587,523],bass:[131,175,196,131],type:'triangle',vol:.11}
+};
+function playTrack(name){if(curTrack===name)return;stopTrack();const tr=TRACKS[name];if(!tr||!ac())return;curTrack=name;lastTrack=name;const step=60/tr.bpm/2;let i=0;musTimer=setInterval(()=>{if(musMuted)return;const t=AC.currentTime+.05;tone(tr.mel[i%tr.mel.length],t,step*.9,tr.type,tr.vol);if(i%2===0)tone(tr.bass[(i/2|0)%tr.bass.length],t,step*1.8,'sine',tr.vol*.7);i++},step*1000)}
+function stopTrack(){if(musTimer){clearInterval(musTimer);musTimer=null}curTrack=null}
+function toggleMusic(){musMuted=!musMuted;const b=$('#musBtn');if(b)b.textContent=musMuted?'🔇':'🔊';if(musMuted)stopTrack();else if(lastTrack)playTrack(lastTrack);return musMuted}
+window.MUS={get track(){return curTrack},get muted(){return musMuted},get ctx(){return AC}};
+{const b=document.getElementById('musBtn');if(b)b.onclick=toggleMusic}
+const SES=()=>db.collection('session').doc('state');
+
+async function intro(){
+ app.innerHTML=`<span class="badge">Game Edukasi</span><h1>TOSS TBC: Eradikasi TBC</h1><p id="inf">Menyambungkan…</p>`;
+ for(let k=0;k<100&&!window.claude;k++)await new Promise(r=>setTimeout(r,100));
+ try{const u=await claude.use('user');db=await claude.use('db');if(u&&db){uid=await u.id();isHost=await u.isOwner()}}catch(e){window.fbErr=window.fbErr||String(e)}
+ const sv=loadSave();
+ if(sv&&Date.now()-sv.savedAt<SES_TTL&&((sv.uid&&uid===sv.uid&&db)||(!sv.uid&&!uid&&!db))){
+  restoring=true;restoreCh=sv.ch!=null?sv.ch:null;
+  name=sv.name;scores=Array.isArray(sv.scores)&&sv.scores.length===NG?sv.scores:zero();tms=Array.isArray(sv.tms)&&sv.tms.length===NG?sv.tms:zero();gi=sv.gi||0;t0=sv.t0||null;docT0=sv.docT0||null;lastMsg=sv.lastMsg||'';lastPts=sv.lastPts||0;prog=sv.prog||null;isHost=sv.isHost||isHost;
+  if(sv.uid){join(true)}else{solo=true;restoreSolo(sv.phase)}
+  return}
+ app.innerHTML=`<span class="badge">Game Edukasi</span><h1>TOSS TBC: Eradikasi TBC</h1><p>${NG} game seru dengan waktu terbatas di tiap game.</p>
+ <div class="minis"><span class="mini" style="--r:-4deg;background:var(--lemon)">🔍 Cari Kata</span><span class="mini" style="--r:3deg;background:var(--mint)">✏️ TTS</span><span class="mini" style="--r:-2deg;background:var(--sky)">📍 Cocokkan</span><span class="mini" style="--r:2deg;background:var(--pink);color:#fff">🧠 Mitos/Fakta</span><span class="mini" style="--r:-3deg;background:var(--grape);color:#fff">🔤 Susun Kata</span></div>
+ <div class="card"><b>Isi nama dulu</b><input class="name" id="nm" maxlength="24" placeholder="Nama"><button class="btn" id="go" disabled>Gabung</button><p id="inf">Menyambungkan…</p></div>`;
+ const ok=db&&uid;$('#inf').textContent=ok?(isHost?'Kamu host: nanti kamu yang menekan Mulai.':''):'Tidak tersambung ke Firebase ('+(window.fbErr||'tidak ada respons')+'). Main sendiri dulu.';
+ $('#go').disabled=false;$('#go').textContent=ok?'Gabung ruang tunggu':'Main sendiri';$('#go').onclick=()=>join(false);
+}
+function restoreSolo(ph){
+ solo=true;
+ if(ph==='game'&&t0)run();
+ else if(ph==='inter')showIntermission();
+ else if(ph==='finish')finish();
+ else showRules();
+}
+async function join(restore){
+ if(!restore){name=$('#nm').value.trim();if(!name){$('#nm').focus();return}scores=zero();tms=zero();prog=null}
+ if(!db||!uid){solo=true;showRules();return}
+ const data={name,t:Date.now()};
+ if(restore&&restoreCh!=null)data.ch=restoreCh;
+ try{await db.collection('players').doc(uid).set(data,{merge:true})}catch(e){solo=true;showRules();return}
+ lobby();
+ db.collection('players').onSnapshot(sn=>{players=sn.docs.map(d=>({id:d.id,...d.data()}));paintLobby()});
+ let first=true;
+ let blocked=false;
+ let lastRst=null,rstInit=false;
+ SES().onSnapshot(sn=>{const d0=sn.exists?sn.data():null;
+  const d=(d0&&d0.t0&&Date.now()>d0.t0+SES_TTL)?null:d0; // sesi lama dianggap sudah selesai
+  const r=d&&typeof d.rst==='number'?d.rst:null;
+  if(!rstInit){lastRst=r;rstInit=true}
+  else if(r!==null&&r!==lastRst){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();return}
+  if(r!==null)lastRst=r;
+  if(d&&d.t0){if(blocked)return;
+   if(d.t0===lastT0)return;
+   if(first&&Date.now()>d.t0+1000&&!restoring){blocked=true;first=false;
+    if(isHost){lobby();const w=document.createElement('p');w.textContent='Ada sesi yang masih berjalan. Tekan Reset sesi baru untuk memulai ulang.';app.prepend(w)}
+    else app.innerHTML=`<h1>Game sudah berjalan</h1><p>Kamu masuk setelah game dimulai. Tunggu sesi berikutnya atau minta host mereset.</p>`;
+    return}
+   lastT0=d.t0;if(!(restoring&&docT0===d.t0)){const rem=d.t0-Date.now();t0=Date.now()+(first?Math.min(5000,Math.max(500,rem)):5000);docT0=d.t0}gi=(typeof d.gi==='number'?d.gi:0);run()}
+  else if(d&&d.rules===1&&!started&&!blocked){if(!rulesShown)showRules()}
+  else if(started||blocked){started=false;blocked=false;rulesShown=false;lastT0=null;t0=null;docT0=null;gi=0;clearInterval(orch);clearInterval(tm);running=-1;scores=zero();tms=zero();prog=null;lobby()}
+  first=false;restoring=false});
+}
+function lobby(){
+ phase='lobby';save();playTrack('lobby');
+ app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div>${isHost?`<div class="card r4" id="asg"></div>`:''}`+
+ (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`);
+ if(isHost){$('#start').onclick=()=>SES().set({rules:1});
+  $('#rst').onclick=async()=>{if(!confirm('Hapus semua pemain & skor lalu mulai sesi baru?'))return;
+   for(const c of ['players','scores']){const sn=await db.collection(c).get();for(const d of sn.docs)await db.collection(c).doc(d.id).delete()}
+   await SES().set({t0:null,rst:Date.now()});await db.collection('players').doc(uid).set({name,t:Date.now()})}}
+ paintLobby();
+}
+function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="me-tag">Kelompok ${p.rep}</span>`:''}${p.id===uid?'<button class="chg" id="chgName">ganti nama</button><button class="chg" id="chgChar">ganti karakter</button>':''}</div>`).join('');const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
+let asgSig='';
+function paintAsg(){
+ const box=$('#asg');if(!box||!isHost)return;
+ if(document.activeElement&&document.activeElement.tagName==='SELECT'&&box.contains(document.activeElement))return;
+ const sig=JSON.stringify(players.map(p=>[p.id,p.name,p.rep||0]));
+ if(sig===asgSig&&box.firstChild)return;asgSig=sig;
+ box.innerHTML=`<h2>👑 Perwakilan Kelompok</h2><p>Pilih 1 pemain untuk mewakili tiap kelompok. Hanya perwakilan yang masuk peringkat (podium memakai nama kelompok). Pemain lain tetap bisa main.</p>`+
+  [1,2,3,4,5].map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:800">Kelompok ${g}<select data-g="${g}" style="flex:1;padding:10px;border:3px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--tx)"><option value="">— belum dipilih —</option>${players.map(p=>`<option value="${esc(p.id)}"${p.rep===g?' selected':''}>${esc(p.name||'?')}</option>`).join('')}</select></label>`).join('');
+ box.querySelectorAll('select').forEach(sl=>sl.onchange=()=>assignRep(+sl.dataset.g,sl.value));
+}
+async function assignRep(g,id){
+ try{
+  const ops=[];
+  for(const p of players){if(p.rep===g&&p.id!==id)ops.push(db.collection('players').doc(p.id).set({rep:0},{merge:true}))}
+  if(id)ops.push(db.collection('players').doc(id).set({rep:g},{merge:true}));
+  await Promise.all(ops);
+ }catch(e){alert('Gagal menyimpan perwakilan. Coba lagi.')}
+}
+async function chgName(){const nn=(prompt('Nama baru:',name)||'').trim();if(!nn||nn===name)return;name=nn;const me=players.find(p=>p.id===uid);if(me)me.name=nn;paintLobby();if(db)try{await db.collection('players').doc(uid).set({name:nn},{merge:true})}catch(e){}save()}
+async function chgChar(){const me=players.find(p=>p.id===uid);if(!me)return;const cur=typeof me.ch==='number'?me.ch:h32(uid)%CHARS.length;let n;do{n=Math.floor(Math.random()*CHARS.length)}while(n===cur);me.ch=n;paintLobby();if(db)try{await db.collection('players').doc(uid).set({ch:n},{merge:true})}catch(e){}save()}
+let rulesShown=false;
+function showRules(){
+ rulesShown=true;phase='rules';save();playTrack('lobby');
+ const hostBtn=solo||isHost;
+ app.innerHTML=`<span class="badge">Baca dulu sebelum mulai</span>`+rulesHtml(0)+
+  (hostBtn?`<button class="btn" id="next">▶ Lanjut</button>`:`<p>Menunggu host menekan Lanjut…</p>`);
+ if(hostBtn)$('#next').onclick=()=>{if(solo){t0=Date.now()+5000;run()}else SES().set({t0:Date.now()+5000})};
+}
+function showIntermission(){
+ phase='inter';save();playTrack('lobby');
+ const nxt=gi+1,hostBtn=solo||isHost;
+ app.innerHTML=`<h1>${esc(lastMsg)}</h1>`+rulesHtml(nxt)+
+  (hostBtn?`<button class="btn" id="next">▶ Lanjut ke Game ${nxt+1}</button>`:`<p>Menunggu host menekan Lanjut…</p>`);
+ if(hostBtn)$('#next').onclick=()=>{if(solo){t0=Date.now()+5000;gi=nxt;run()}else SES().set({t0:Date.now()+5000,gi:nxt})};
+}
+function run(){started=true;rulesShown=false;running=-1;phase='game';runAt=Date.now();save();clearInterval(orch);orch=setInterval(tick,250);tick()}
+function tick(){
+ let e=Date.now()-t0;
+ if(e<0){playTrack('bersiap');if(Date.now()-runAt>8000){t0=Date.now();save();e=0}else{if(!document.querySelector('.eq'))app.innerHTML=`<h1 style="text-align:center">Bersiap…</h1><div class="center-screen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>`;return}}
+ if(e<TT()*1000){if(running!==gi){running=gi;playTrack('game');deadline=t0+TT()*1000;left=Math.ceil((deadline-Date.now())/1000);[g1,g2,g3,g4,g5][gi]()}}
+ else if(running===gi){running=gi+.5;clearInterval(tm);if(curFin)curFin();if(gi<NG-1)showIntermission();else{clearInterval(orch);finish()}}
+ else if(running===-1){running=gi+.5;lastMsg='Waktu habis ⏰';lastPts=scores[gi]||0;save();if(gi<NG-1)showIntermission();else{clearInterval(orch);finish()}}
+}
+function endCard(msg,pts){lastMsg=msg;lastPts=pts;const d=document.createElement('div');d.className='card';d.innerHTML=`<h2>${msg}</h2>`;app.appendChild(d);d.scrollIntoView({behavior:'smooth'})}
+
+// ---- game 1 word search ----
+function g1(){
+ const g=Array.from({length:SZ},()=>Array(SZ).fill('')),dirs=[[0,1],[1,0],[1,1],[-1,1]],place=[];
+ const gridStr=()=>g.map(x=>x.join('')).join(''),placeJ=()=>place.map(p=>({w:p.w,r:p.r,c:p.c,d:p.d}));
+ const sv=getProg('g1');
+ let found,pts;
+ if(sv&&typeof sv.grid==='string'&&sv.grid.length===SZ*SZ){
+  for(let r=0;r<SZ;r++)for(let c=0;c<SZ;c++)g[r][c]=sv.grid[r*SZ+c];
+  (sv.place||[]).forEach(p=>place.push({w:p.w,r:p.r,c:p.c,d:p.d}));
+  found=new Set(sv.found||[]);pts=found.size*10;setPts(pts);
+ }else{
+  for(const w of WORDS){for(let t=0;t<300;t++){const d=dirs[Math.random()*4|0],r=Math.random()*SZ|0,c=Math.random()*SZ|0,er=r+d[0]*(w.length-1),ec=c+d[1]*(w.length-1);
+   if(er<0||er>=SZ||ec<0||ec>=SZ)continue;let ok=true;for(let k=0;k<w.length;k++){const x=g[r+d[0]*k][c+d[1]*k];if(x&&x!==w[k])ok=false}
+   if(!ok)continue;for(let k=0;k<w.length;k++)g[r+d[0]*k][c+d[1]*k]=w[k];place.push({w,r,c,d});break}}
+  const L='ABCDEFGHIKLMNOPRSTUV';for(let r=0;r<SZ;r++)for(let c=0;c<SZ;c++)if(!g[r][c])g[r][c]=L[Math.random()*L.length|0];
+  found=new Set();pts=0;
+  saveProg('g1',{grid:gridStr(),place:placeJ(),found:[]});
+ }
+ let a=null,over=false;
+ app.innerHTML=head('Cari Kata',0)+`<div id="ws" style="grid-template-columns:repeat(${SZ},1fr)"></div><div class="wline"></div><div class="words" id="wl"></div>`;
+ const ws=$('#ws');
+ g.forEach((row,r)=>row.forEach((ch,c)=>{const e=document.createElement('div');e.className='c';e.textContent=ch;e.dataset.r=r;e.dataset.c=c;e.onclick=()=>tap(r,c);ws.appendChild(e)}));
+ const wl=()=>{$('#wl').innerHTML=WORDS.map(w=>`<span class="${found.has(w)?'ok':''}">${w}</span>`).join('')};wl();
+ const cell=(r,c)=>ws.children[r*SZ+c];
+ found.forEach(w=>{const p=place.find(x=>x.w===w);if(!p)return;for(let k=0;k<w.length;k++)cell(p.r+p.d[0]*k,p.c+p.d[1]*k).classList.add('f')});
+ function tap(r,c){if(over)return;if(!a){a=[r,c];cell(r,c).classList.add('s');return}
+  const [r0,c0]=a;cell(r0,c0).classList.remove('s');a=null;
+  const dr=Math.sign(r-r0),dc=Math.sign(c-c0),n=Math.max(Math.abs(r-r0),Math.abs(c-c0));
+  if(!n||(r-r0&&c-c0&&Math.abs(r-r0)!==Math.abs(c-c0)))return;
+  let s='',cs=[];for(let k=0;k<=n;k++){s+=g[r0+dr*k][c0+dc*k];cs.push([r0+dr*k,c0+dc*k])}
+  const rv=[...s].reverse().join('');const w=WORDS.find(x=>(x===s||x===rv)&&!found.has(x));
+  if(w){found.add(w);cs.forEach(([y,x])=>cell(y,x).classList.add('f'));pts+=10;setPts(pts);saveProg('g1',{grid:gridStr(),place:placeJ(),found:[...found]});wl();if(found.size===WORDS.length){fin()}}}
+ function fin(){if(over)return;over=true;endCard(found.size===WORDS.length?'Semua kata ketemu! 🎉':'Waktu habis ⏰',pts)}
+ startTimer(fin);
+}
+
+// ---- game 2 crossword ----
+function g2(){
+ const all=CROSS.map((w,i)=>({...w,id:i})),R=11,C=10,Z='\u200b',map={};
+ all.forEach(w=>{for(let k=0;k<w.a.length;k++){const r=w.r+(w.d==='d'?k:0),c=w.c+(w.d==='a'?k:0);map[r+','+c]=map[r+','+c]||{};if(k===0)map[r+','+c].n=w.n}});
+ const cl=d=>all.filter(w=>w.d===d).sort((x,y)=>x.n-y.n).map(x=>`<p class="cl-${d}">${x.n}. ${x.t}</p>`).join('');
+ app.innerHTML=head('TTS',0)+`<div id="cw" style="grid-template-columns:repeat(${C},1fr)"></div><div class="card clues"><b>Mendatar</b>${cl('a')}<b>Menurun</b>${cl('d')}</div>`;
+ const cw=$('#cw');let pts=0,over=false,dir='a';const solved=new Set();
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){const m=map[r+','+c],d=document.createElement('div');d.className='x';
+  if(m)d.innerHTML=(m.n?`<b>${m.n}</b>`:'')+`<input maxlength="3" value="${Z}" autocomplete="off" autocapitalize="characters" data-k="${r},${c}">`;
+  cw.appendChild(d)}
+ const inp=k=>cw.querySelector(`[data-k="${k}"]`),val=i=>i.value.replace(/\u200b/g,'');
+ const cellsJ=()=>{const o={};cw.querySelectorAll('input').forEach(i=>{const v=val(i);if(v)o[i.dataset.k]=v});return o};
+ const sv=getProg('g2');
+ if(sv){(sv.solved||[]).forEach(id=>solved.add(id));
+  Object.entries(sv.cells||{}).forEach(([k,v])=>{const i=inp(k);if(i&&v){i.value=Z+v;i.dataset.h='1'}});
+  solved.forEach(id=>{const w=all[id];if(!w)return;for(let k=0;k<w.a.length;k++){const i=inp((w.r+(w.d==='d'?k:0))+','+(w.c+(w.d==='a'?k:0)));if(i){i.classList.add('ok');i.readOnly=true}}});
+  pts=solved.size*10;setPts(pts)}
+ else saveProg('g2',{solved:[],cells:{}});
+ const free=i=>i&&!i.readOnly;
+ function nextFreeFrom(el){const ins=[...cw.querySelectorAll('input')],ix=ins.indexOf(el);for(let k=1;k<=ins.length;k++){const nx=ins[(ix+k)%ins.length];if(!nx.readOnly)return nx}return null}
+ function wordNext(r,c,dd){for(const w of all){if(w.d!==dd)continue;const len=w.a.length;let idx=-1;for(let k=0;k<len;k++){const y=w.r+(dd==='d'?k:0),x=w.c+(dd==='a'?k:0);if(y===r&&x===c){idx=k;break}}if(idx<0)continue;for(let k=idx+1;k<len;k++){const y=w.r+(dd==='d'?k:0),x=w.c+(dd==='a'?k:0);const p=inp(y+','+x);if(p&&!p.readOnly)return p}return null}return null}
+ function wordPrev(r,c,dd){for(const w of all){if(w.d!==dd)continue;const len=w.a.length;let idx=-1;for(let k=0;k<len;k++){const y=w.r+(dd==='d'?k:0),x=w.c+(dd==='a'?k:0);if(y===r&&x===c){idx=k;break}}if(idx<0)continue;for(let k=idx-1;k>=0;k--){const y=w.r+(dd==='d'?k:0),x=w.c+(dd==='a'?k:0);const p=inp(y+','+x);if(p&&!p.readOnly)return p}return null}return null}
+ function autoNext(el){const a=el||document.activeElement;if(!a||a.tagName!=='INPUT'||!cw.contains(a)||!a.readOnly)return;const nx=nextFreeFrom(a);if(nx)setTimeout(()=>nx.focus(),0)}
+ let cur=null;
+ cw.addEventListener('focusin',e=>{if(e.target.tagName!=='INPUT')return;cur=e.target;if(e.target.readOnly)autoNext(e.target)});
+ cw.addEventListener('click',e=>{if(e.target.tagName!=='INPUT'||e.target.readOnly)return;const m=map[e.target.dataset.k];if(m&&m.n){const w=all.find(x=>x.n===m.n);if(w)dir=w.d}});
+ function del(){if(over)return;
+  let t=(document.activeElement&&document.activeElement.tagName==='INPUT'&&cw.contains(document.activeElement))?document.activeElement:cur;
+  if(!t)return;
+  const [r,c]=t.dataset.k.split(',').map(Number);
+  if(val(t)){t.value=Z;t.dataset.h='0';t.focus();saveProg('g2',{solved:[...solved],cells:cellsJ()});return}
+  let p=wordPrev(r,c,dir);
+  if(!p){const od=dir==='a'?'d':'a';p=wordPrev(r,c,od);if(p)dir=od}
+  if(p){p.value=Z;p.dataset.h='0';p.focus();saveProg('g2',{solved:[...solved],cells:cellsJ()})}}
+ function onKey(e){if(e.key!=='Backspace'&&e.key!=='Delete')return;e.preventDefault();del()}
+ document.addEventListener('keydown',onKey);
+ const f0=[...cw.querySelectorAll('input')].find(i=>!i.readOnly);if(f0)f0.focus();
+ cw.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;
+  const [r,c]=t.dataset.k.split(',').map(Number),L=t.value.replace(/[^A-Za-z]/g,'').slice(-1).toUpperCase();
+  if(L){t.value=Z+L;t.dataset.h='1';
+   let n=wordNext(r,c,dir);
+   if(!n){const od=dir==='a'?'d':'a';n=wordNext(r,c,od);if(n)dir=od}
+   if(!n)n=nextFreeFrom(t);if(n)setTimeout(()=>n.focus(),0);check()}
+  else{const had=t.dataset.h==='1';t.value=Z;t.dataset.h='0';
+   if(!had){let p=wordPrev(r,c,dir);if(!p){const od=dir==='a'?'d':'a';p=wordPrev(r,c,od);if(p)dir=od}if(p){p.value=Z;p.dataset.h='0';p.focus()}}}
+  saveProg('g2',{solved:[...solved],cells:cellsJ()})});
+ function check(){all.forEach(w=>{if(solved.has(w.id))return;let s='',cells=[];for(let k=0;k<w.a.length;k++){const i=inp((w.r+(w.d==='d'?k:0))+','+(w.c+(w.d==='a'?k:0)));s+=val(i);cells.push(i)}
+   if(s===w.a){solved.add(w.id);cells.forEach(i=>{i.classList.add('ok');i.readOnly=true});pts+=10;setPts(pts);autoNext();if(solved.size===all.length){fin()}}})}
+ function fin(){if(over)return;over=true;document.removeEventListener('keydown',onKey);cw.querySelectorAll('input').forEach(i=>i.readOnly=true);endCard(solved.size===all.length?'TTS selesai! 🎉':'Waktu habis ⏰',pts)}
+ startTimer(fin);
+}
+
+// ---- game 3 matching ----
+function g3(){
+ let pts=0,over=false,selL=null,done=0;
+ const sv=getProg('g3');
+ const Ls=sv?sv.left.map(i=>[PAIRS[i][0],i]):shuffle(PAIRS.map((p,i)=>[p[0],i]));
+ const Rs=sv?sv.right.map(i=>[PAIRS[i][1],i]):shuffle(PAIRS.map((p,i)=>[p[1],i]));
+ const doneSet=new Set(sv?sv.done||[]:[]);
+ if(sv){done=doneSet.size;pts=done*10;setPts(pts)}else saveProg('g3',{left:Ls.map(x=>x[1]),right:Rs.map(x=>x[1]),done:[]});
+ app.innerHTML=head('Cocokkan',0)+`<div class="m" id="mm"><svg id="mlines"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b1d3f"/></marker></defs></svg></div>`;
+ const mm=$('#mm');const bl=[],br=[];
+ function line(lBtn,rBtn){const c=mm.getBoundingClientRect(),a=lBtn.getBoundingClientRect(),b=rBtn.getBoundingClientRect();const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.right-c.left);ln.setAttribute('y1',a.top+a.height/2-c.top);ln.setAttribute('x2',b.left-c.left);ln.setAttribute('y2',b.top+b.height/2-c.top);ln.setAttribute('marker-end','url(#arr)');$('#mlines').appendChild(ln)}
+ for(let i=0;i<PAIRS.length;i++){
+  [[Ls[i],bl],[Rs[i],br]].forEach(([it,arr])=>{const b=document.createElement('button');b.textContent=it[0];b.dataset.i=it[1];if(doneSet.has(it[1]))b.classList.add('done');arr.push(b)})}
+ // render row by row: left col then right col
+ for(let i=0;i<PAIRS.length;i++){mm.appendChild(bl[i]);mm.appendChild(br[i])}
+ doneSet.forEach(i=>{const l=bl.find(b=>+b.dataset.i===i),r=br.find(b=>+b.dataset.i===i);if(l&&r)line(l,r)});
+ bl.forEach(b=>b.onclick=()=>{if(over||b.classList.contains('done'))return;bl.forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b});
+ br.forEach(b=>b.onclick=()=>{if(over||!selL||b.classList.contains('done'))return;
+  if(selL.dataset.i===b.dataset.i){selL.classList.remove('sel');selL.classList.add('done');b.classList.add('done');line(selL,b);pts+=10;done++;setPts(pts);doneSet.add(+selL.dataset.i);saveProg('g3',{left:Ls.map(x=>x[1]),right:Rs.map(x=>x[1]),done:[...doneSet]});selL=null;if(done===PAIRS.length){fin()}}
+  else{b.classList.add('err');setTimeout(()=>b.classList.remove('err'),400)}});
+ function fin(){if(over)return;over=true;endCard(done===PAIRS.length?'Semua cocok! 🎉':'Waktu habis ⏰',pts)}
+ startTimer(fin);
+}
+
+// ---- game 4 mitos atau fakta ----
+function g4(){
+ const sv=getProg('g4');
+ const order=sv?sv.order:shuffle(FACTS.map((_,i)=>i));
+ let i=sv?sv.i:0,pts=sv?sv.pts:0,over=false,lock=false;
+ if(sv)setPts(pts);else saveProg('g4',{order,i,pts});
+ app.innerHTML=head('Mitos atau Fakta',0)+`<div class="card r3" id="qc"></div>`;
+ function show(){
+  if(i>=FACTS.length){fin();return}
+  const f=FACTS[order[i]];
+  $('#qc').innerHTML=`<div class="qn">Pernyataan ${i+1} dari ${FACTS.length}</div><div class="q">${esc(f[0])}</div><div class="tf"><button class="fk" data-v="1">✅ FAKTA</button><button class="mt" data-v="0">❌ MITOS</button></div>`;
+  $('#qc').querySelectorAll('button').forEach(b=>b.onclick=()=>ans(b))}
+ function ans(b){
+  if(over||lock)return;lock=true;
+  const f=FACTS[order[i]],ok=((+b.dataset.v)===1)===f[1];
+  b.classList.add(ok?'ok':'no');
+  if(ok){pts+=10;setPts(pts)}
+  setTimeout(()=>{i++;lock=false;saveProg('g4',{order,i,pts});if(!over)show()},550)}
+ function fin(){if(over)return;over=true;endCard(i>=FACTS.length?'Semua pernyataan terjawab! 🎉':'Waktu habis ⏰',pts)}
+ show();startTimer(fin);
+}
+
+// ---- game 5 susun kata ----
+function g5(){
+ const sv=getProg('g5');
+ const order=sv?sv.order:shuffle(SCR.map((_,i)=>i));
+ let i=sv?sv.i:0,pts=sv?sv.pts:0,over=false,busy=false,pick=[],tiles=[];
+ if(sv)setPts(pts);else saveProg('g5',{order,i,pts});
+ app.innerHTML=head('Susun Kata',0)+`<div class="card r4"><div class="qn" id="sn"></div><div class="q" id="sh"></div><div class="slots" id="sl"></div><div class="tiles" id="tl2"></div><div class="sub"><button class="btn" id="bk" style="background:var(--lemon);color:var(--ink)">⌫ Hapus</button><button class="btn" id="sk" style="background:var(--sky);color:var(--ink)">Lewati ⏭</button></div></div>`;
+ const mix=w=>{let a;do{a=shuffle([...w])}while(a.join('')===w&&w.length>1);return a};
+ function show(){
+  if(i>=SCR.length){fin();return}
+  pick=[];busy=false;const [w,h]=SCR[order[i]];tiles=mix(w);
+  $('#sn').textContent=`Kata ${i+1} dari ${SCR.length}`;$('#sh').textContent='💡 '+h;draw()}
+ function draw(){
+  const w=SCR[order[i]][0];
+  $('#sl').innerHTML=[...w].map((_,k)=>`<span class="slot">${pick[k]!=null?tiles[pick[k]]:''}</span>`).join('');
+  $('#tl2').innerHTML=tiles.map((ch,k)=>`<button class="tile" data-k="${k}"${pick.includes(k)?' disabled':''}>${ch}</button>`).join('');
+  $('#tl2').querySelectorAll('.tile').forEach(b=>b.onclick=()=>tap(+b.dataset.k))}
+ function tap(k){
+  if(over||busy||pick.includes(k))return;
+  const w=SCR[order[i]][0];pick.push(k);draw();
+  if(pick.length===w.length){
+   const s=pick.map(x=>tiles[x]).join('');busy=true;
+   if(s===w){pts+=10;setPts(pts);i++;saveProg('g5',{order,i,pts});setTimeout(()=>{if(!over)show()},300)}
+   else{$('#sl').classList.add('shake');setTimeout(()=>{$('#sl').classList.remove('shake');pick=[];busy=false;if(!over)draw()},400)}}}
+ $('#bk').onclick=()=>{if(over||busy)return;pick.pop();draw()};
+ $('#sk').onclick=()=>{if(over||busy)return;i++;saveProg('g5',{order,i,pts});show()};
+ function fin(){if(over)return;over=true;endCard(i>=SCR.length?'Semua kata tersusun! 🎉':'Waktu habis ⏰',pts)}
+ show();startTimer(fin);
+}
+
+// ---- final + class board ----
+async function finish(){
+ phase='finish';save();playTrack('finish');
+ const total=scores.reduce((a,b)=>a+b,0),tt=tms.reduce((a,b)=>a+b,0),repV=((players.find(p=>p.id===uid)||{}).rep)||0;
+ const names=['Cari Kata','TTS','Cocokkan','Mitos/Fakta','Susun Kata'];
+ app.innerHTML=`<h1> Skor Akhir</h1><div class="card"><p style="text-align:center">${esc(name)}</p>${repV?`<p style="text-align:center">🏅 Mewakili <b>Kelompok ${repV}</b></p>`:''}<div class="big">${total}</div>
+ <div class="stat s5">${scores.map((s,k)=>`<div><b>${s}</b>${names[k]}</div>`).join('')}</div></div>
+ <div class="card"><h2>Skor Kelas</h2><div id="board"><p>Memuat skor kelas…</p></div></div>`+
+ (isHost||solo?`<button class="btn" id="rstF" style="background:var(--bad)">Reset sesi baru</button>`:'');
+ const rb=$('#rstF');
+ if(rb)rb.onclick=async()=>{if(!confirm(isHost?'Hapus semua pemain & skor lalu mulai sesi baru?':'Mulai dari awal? Skor kamu dihapus.'))return;
+  if(db&&!solo){for(const c of ['players','scores']){const sn=await db.collection(c).get();for(const d of sn.docs)await db.collection(c).doc(d.id).delete()}await SES().set({t0:null,gi:0,rules:0,rst:Date.now()})}
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  location.reload()};
+ const meP=players.find(p=>p.id===uid);
+ const myCh=meP&&typeof meP.ch==='number'?meP.ch:(uid?h32(uid)%CHARS.length:0);
+ let rows=[{id:uid||'me',name,total,tt,rep:repV,ch:myCh,me:true}];render(rows,false);
+ try{
+  const u=await claude.use('user');db=await claude.use('db');
+  if(!db||!u||solo){render(rows,false);return}
+  uid=await u.id();
+  await db.collection('scores').doc(uid).set({name,total,tt,rep:repV,s:scores,ch:myCh,t:Date.now()});
+  let to=setTimeout(()=>render(rows,false),10000);
+  db.collection('scores').onSnapshot(sn=>{clearTimeout(to);render(sn.docs.map(d=>({id:d.id,...d.data(),me:d.id===uid})),true)},()=>render(rows,false));
+ }catch(e){render(rows,false)}
+}
+function render(rows,live){
+ const b=$('#board');if(!b)return;
+ rows=rows.filter(r=>typeof r.total==='number').sort((a,b)=>(b.total-a.total)||((typeof a.tt==='number'?a.tt:9e12)-(typeof b.tt==='number'?b.tt:9e12)));
+ const tmx=r=>typeof r.tt==='number'&&r.total>0?`<span class="tmx">⏱ ${(r.tt/1000).toFixed(1)} dtk</span>`:'';
+ const n=rows.length,avg=n?Math.round(rows.reduce((a,r)=>a+r.total,0)/n):0;
+ const hasRep=rows.some(r=>r.rep>0);
+ const ranked=hasRep?rows.filter(r=>r.rep>0):rows,others=hasRep?rows.filter(r=>!(r.rep>0)):[];
+ const lab=r=>r.rep>0?'Kelompok '+r.rep:(r.name||'?');
+ const top=ranked.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean);
+ const pod=order.map(r=>{const rk=ranked.indexOf(r)+1;return `<div class="pod p${rk}"><span class="medal">${['','🥇','🥈','🥉'][rk]}</span><span class="av" style="background:${palFor(r.id)}">${chOf(r)}</span><span class="nm">${esc(lab(r))}</span>${r.rep>0?`<span class="tmx">${esc(r.name||'?')}</span>`:''}<span class="ps">${r.total} poin</span>${tmx(r)}${r.me?'<span class="me-tag">kamu</span>':''}<div class="step">${rk}</div></div>`}).join('');
+ const row=(r,i)=>`<tr><td>${i}</td><td><span class="av-sm" style="background:${palFor(r.id)}">${chOf(r)}</span>${esc(lab(r))}${r.rep>0?` <span class="tmx" style="display:inline">(${esc(r.name||'?')})</span>`:''}${r.me?' (kamu)':''}</td><td>${r.total}<br>${tmx(r)}</td></tr>`;
+ const rest=ranked.slice(3,10);
+ b.innerHTML=`<div class="stat"><div><b>${n}/${KELAS}</b>Sudah selesai</div><div><b>${avg}</b>Rata-rata</div><div><b>${n?rows[0].total:0}</b>Tertinggi</div></div>
+ <div class="podium">${pod}</div>
+ ${rest.length?`<table>${rest.map((r,i)=>row(r,i+4)).join('')}</table>`:''}
+ ${others.length?`<h2 style="margin-top:18px">Skor peserta lain</h2><p>Tidak masuk peringkat kelompok.</p><table>${others.slice(0,10).map((r,i)=>row(r,i+1)).join('')}</table>`:''}
+ <p>${live?'Diperbarui otomatis saat teman lain selesai.':'Skor kelas belum tersambung; hanya skormu yang tampil.'}</p>`;
+}
+intro();
+</script></body></html>
