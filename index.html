@@ -343,15 +343,20 @@ function lobby(){
  paintLobby();
 }
 function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="me-tag">Kelompok ${p.rep}</span>`:''}${p.id===uid?'<button class="chg" id="chgName">ganti nama</button><button class="chg" id="chgChar">ganti karakter</button>':''}</div>`).join('');const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
-let asgSig='';
 function paintAsg(){
  const box=$('#asg');if(!box||!isHost)return;
- if(document.activeElement&&document.activeElement.tagName==='SELECT'&&box.contains(document.activeElement))return;
- const sig=JSON.stringify(players.map(p=>[p.id,p.name,p.rep||0]));
- if(sig===asgSig&&box.firstChild)return;asgSig=sig;
- box.innerHTML=`<h2>👑 Perwakilan Kelompok</h2><p>Pilih 1 pemain untuk mewakili tiap kelompok. Hanya perwakilan yang masuk peringkat (podium memakai nama kelompok). Pemain lain tetap bisa main.</p>`+
-  [1,2,3,4,5].map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:800">Kelompok ${g}<select data-g="${g}" style="flex:1;padding:10px;border:3px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--tx)"><option value="">— belum dipilih —</option>${players.map(p=>`<option value="${esc(p.id)}"${p.rep===g?' selected':''}>${esc(p.name||'?')}</option>`).join('')}</select></label>`).join('');
- box.querySelectorAll('select').forEach(sl=>sl.onchange=()=>assignRep(+sl.dataset.g,sl.value));
+ if(!box.querySelector('select')){
+  box.innerHTML=`<h2>👑 Perwakilan Kelompok</h2><p>Pilih 1 pemain untuk mewakili tiap kelompok penilai (Kelompok 2 sampai 5). Hanya perwakilan yang masuk peringkat (podium memakai nama kelompok). Pemain lain, termasuk Kelompok 1, tetap bisa main.</p>`+
+   [2,3,4,5].map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:800">Kelompok ${g}<select data-g="${g}" style="flex:1;padding:10px;border:3px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--tx)"><option value="">— belum dipilih —</option></select></label>`).join('');
+  box.querySelectorAll('select').forEach(sl=>sl.onchange=()=>assignRep(+sl.dataset.g,sl.value));
+ }
+ const ids=new Set(players.map(p=>p.id));
+ box.querySelectorAll('select').forEach(sl=>{
+  const g=+sl.dataset.g;
+  [...sl.options].forEach(o=>{if(o.value&&!ids.has(o.value))o.remove()});
+  players.forEach(p=>{let o=[...sl.options].find(x=>x.value===p.id);if(!o){o=document.createElement('option');o.value=p.id;sl.appendChild(o)}const nm=p.name||'?';if(o.textContent!==nm)o.textContent=nm});
+  if(document.activeElement!==sl){const h=players.find(p=>p.rep===g);sl.value=h?h.id:''}
+ });
 }
 async function assignRep(g,id){
  try{
