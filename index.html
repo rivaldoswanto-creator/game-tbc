@@ -97,7 +97,9 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px s
 .p1 .step{height:92px;background:var(--lemon)}
 .p2 .step{height:66px;background:#e8e8f0}
 .p3 .step{height:46px;background:#f0b27a}
-.me-tag.rep{background:#5be08f;color:var(--ink)}
+.gtag{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5be08f;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:2px 8px;line-height:1.05;text-align:center}
+.gk{font-size:9px;font-weight:900;letter-spacing:.04em}.gn{font-size:18px;font-weight:900}
+@media(min-width:768px){.gtag{flex-direction:row;gap:6px;padding:3px 14px;border-radius:99px}.gk{font-size:12px}.gn{font-size:14px}}
 .tmx{display:block;font-size:11px;font-weight:700;color:var(--mut)}
 .hide{display:none}
 @media(min-width:768px){
@@ -336,14 +338,14 @@ async function join(restore){
 function lobby(){
  phase='lobby';save();playTrack('lobby');
  app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div>${isHost?`<div class="card r4" id="asg"></div>`:''}`+
- (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`)+`<div id="chrow" style="display:flex;gap:8px;justify-content:flex-start;align-items:center;flex-wrap:wrap;margin-top:12px"></div>`;
+ (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`)+`<div id="chrow" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px"></div>`;
  if(isHost){$('#start').onclick=()=>SES().set({rules:1});
   $('#rst').onclick=async()=>{if(!confirm('Hapus semua pemain & skor lalu mulai sesi baru?'))return;
    for(const c of ['players','scores']){const sn=await db.collection(c).get();for(const d of sn.docs)await db.collection(c).doc(d.id).delete()}
    await SES().set({t0:null,rst:Date.now()});await db.collection('players').doc(uid).set({name,t:Date.now()})}}
  paintLobby();
 }
-function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="me-tag rep">Kelompok ${p.rep}</span>`:''}</div>`).join('');
+function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="gtag"><span class="gk">KELOMPOK</span><span class="gn">${p.rep}</span></span>`:''}</div>`).join('');
  const meP2=players.find(p=>p.id===uid),cr=$('#chrow');
  if(cr)cr.innerHTML=(meP2&&meP2.rep>0?'<span class="tmx" style="align-self:center">🔒 Nama dikunci (perwakilan)</span>':'<button class="chg" id="chgName">ganti nama</button>')+'<button class="chg" id="chgChar">ganti karakter</button>';const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
 function paintAsg(){
