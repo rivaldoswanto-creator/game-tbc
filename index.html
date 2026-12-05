@@ -97,6 +97,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px s
 .p1 .step{height:92px;background:var(--lemon)}
 .p2 .step{height:66px;background:#e8e8f0}
 .p3 .step{height:46px;background:#f0b27a}
+.me-tag.rep{background:#5be08f;color:var(--ink)}
 .tmx{display:block;font-size:11px;font-weight:700;color:var(--mut)}
 .hide{display:none}
 @media(min-width:768px){
@@ -335,14 +336,16 @@ async function join(restore){
 function lobby(){
  phase='lobby';save();playTrack('lobby');
  app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div>${isHost?`<div class="card r4" id="asg"></div>`:''}`+
- (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`);
+ (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`)+`<div id="chrow" style="display:flex;gap:8px;justify-content:flex-start;align-items:center;flex-wrap:wrap;margin-top:12px"></div>`;
  if(isHost){$('#start').onclick=()=>SES().set({rules:1});
   $('#rst').onclick=async()=>{if(!confirm('Hapus semua pemain & skor lalu mulai sesi baru?'))return;
    for(const c of ['players','scores']){const sn=await db.collection(c).get();for(const d of sn.docs)await db.collection(c).doc(d.id).delete()}
    await SES().set({t0:null,rst:Date.now()});await db.collection('players').doc(uid).set({name,t:Date.now()})}}
  paintLobby();
 }
-function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="me-tag">Kelompok ${p.rep}</span>`:''}${p.id===uid?'<button class="chg" id="chgName">ganti nama</button><button class="chg" id="chgChar">ganti karakter</button>':''}</div>`).join('');const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
+function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="me-tag rep">Kelompok ${p.rep}</span>`:''}</div>`).join('');
+ const meP2=players.find(p=>p.id===uid),cr=$('#chrow');
+ if(cr)cr.innerHTML=(meP2&&meP2.rep>0?'<span class="tmx" style="align-self:center">🔒 Nama dikunci (perwakilan)</span>':'<button class="chg" id="chgName">ganti nama</button>')+'<button class="chg" id="chgChar">ganti karakter</button>';const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
 function paintAsg(){
  const box=$('#asg');if(!box||!isHost)return;
  if(!box.querySelector('select')){
@@ -366,7 +369,7 @@ async function assignRep(g,id){
   await Promise.all(ops);
  }catch(e){alert('Gagal menyimpan perwakilan. Coba lagi.')}
 }
-async function chgName(){const nn=(prompt('Nama baru:',name)||'').trim();if(!nn||nn===name)return;name=nn;const me=players.find(p=>p.id===uid);if(me)me.name=nn;paintLobby();if(db)try{await db.collection('players').doc(uid).set({name:nn},{merge:true})}catch(e){}save()}
+async function chgName(){const me0=players.find(p=>p.id===uid);if(me0&&me0.rep>0){alert('Nama dikunci karena kamu perwakilan kelompok.');return}const nn=(prompt('Nama baru:',name)||'').trim();if(!nn||nn===name)return;name=nn;const me=players.find(p=>p.id===uid);if(me)me.name=nn;paintLobby();if(db)try{await db.collection('players').doc(uid).set({name:nn},{merge:true})}catch(e){}save()}
 async function chgChar(){const me=players.find(p=>p.id===uid);if(!me)return;const cur=typeof me.ch==='number'?me.ch:h32(uid)%CHARS.length;let n;do{n=Math.floor(Math.random()*CHARS.length)}while(n===cur);me.ch=n;paintLobby();if(db)try{await db.collection('players').doc(uid).set({ch:n},{merge:true})}catch(e){}save()}
 let rulesShown=false;
 function showRules(){
