@@ -295,7 +295,7 @@ async function intro(){
   name=sv.name;scores=Array.isArray(sv.scores)&&sv.scores.length===NG?sv.scores:zero();tms=Array.isArray(sv.tms)&&sv.tms.length===NG?sv.tms:zero();gi=sv.gi||0;t0=sv.t0||null;docT0=sv.docT0||null;lastMsg=sv.lastMsg||'';lastPts=sv.lastPts||0;prog=sv.prog||null;isHost=sv.isHost||isHost;
   if(sv.uid){join(true)}else{solo=true;restoreSolo(sv.phase)}
   return}
- if(db&&uid){name='Peserta';join(false);return}
+ if(db&&uid){name=isHost?'Host':'Peserta';join(false);return}
  app.innerHTML=`<span class="badge">Game Edukasi</span><h1>TOSS TBC: Eradikasi TBC</h1><p>${NG} game seru dengan waktu terbatas di tiap game.</p>
  <div class="minis"><span class="mini" style="--r:-4deg;background:var(--lemon)">🔍 Cari Kata</span><span class="mini" style="--r:3deg;background:var(--mint)">✏️ TTS</span><span class="mini" style="--r:-2deg;background:var(--sky)">📍 Cocokkan</span><span class="mini" style="--r:2deg;background:var(--pink);color:#fff">🧠 Mitos/Fakta</span><span class="mini" style="--r:-3deg;background:var(--grape);color:#fff">🔤 Susun Kata</span></div>
  <div class="card"><b>Isi nama dulu</b><input class="name" id="nm" maxlength="24" placeholder="Nama"><button class="btn" id="go" disabled>Gabung</button><p id="inf">Menyambungkan…</p></div>`;
@@ -312,7 +312,7 @@ function restoreSolo(ph){
 async function join(restore){
  if(!restore){const f=$('#nm');if(f)name=f.value.trim();if(!name){if(f){f.focus();return}name='Peserta'}scores=zero();tms=zero();prog=null}
  if(!db||!uid){solo=true;showRules();return}
- const data={name,t:Date.now()};
+ const data={name,t:Date.now()};if(isHost)data.host=true;
  if(restore&&restoreCh!=null)data.ch=restoreCh;
  try{await db.collection('players').doc(uid).set(data,{merge:true})}catch(e){solo=true;showRules();return}
  lobby();
@@ -347,7 +347,7 @@ function lobby(){
    await SES().set({t0:null,rst:Date.now()});await db.collection('players').doc(uid).set({name,t:Date.now()})}}
  paintLobby();
 }
-function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span>${p.rep>0?`<span class="gtag"><span class="gk">KELOMPOK</span><span class="gn">${p.rep}</span></span>`:'<span class="nm">Peserta</span>'}</div>`).join('');
+function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span>${p.rep>0?`<span class="gtag"><span class="gk">KELOMPOK</span><span class="gn">${p.rep}</span></span>`:`<span class="nm">${p.host?'Host':'Peserta'}</span>`}</div>`).join('');
  const meP2=players.find(p=>p.id===uid),cr=$('#chrow');
  if(cr)cr.innerHTML='<button class="chg" id="chgChar">ganti karakter</button>';const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;paintGrp()}
 const repCmp=(a,b)=>((a.repT||0)-(b.repT||0))||(a.id<b.id?-1:1);
@@ -363,8 +363,8 @@ async function pickGroup(g){
  const me=players.find(p=>p.id===uid);if(!me||!db)return;
  const h=holderOf(g);
  try{
-  if(h&&h.id===uid){me.rep=0;me.repT=0;paintGrp();await db.collection('players').doc(uid).set({rep:0,repT:0,name:'Peserta'},{merge:true});return}
-  if(h){if(!isHost)return;if(!confirm('Lepas Kelompok '+g+' dari '+(h.name||'?')+'?'))return;await db.collection('players').doc(h.id).set({rep:0,repT:0,name:'Peserta'},{merge:true});return}
+  if(h&&h.id===uid){me.rep=0;me.repT=0;paintGrp();await db.collection('players').doc(uid).set({rep:0,repT:0,name:isHost?'Host':'Peserta'},{merge:true});return}
+  if(h){if(!isHost)return;if(!confirm('Lepas Kelompok '+g+' dari '+(h.name||'?')+'?'))return;await db.collection('players').doc(h.id).set({rep:0,repT:0,name:h.host?'Host':'Peserta'},{merge:true});return}
   const t=Date.now();me.rep=g;me.repT=t;paintGrp();
   await db.collection('players').doc(uid).set({rep:g,repT:t,name:'Kelompok '+g},{merge:true});
  }catch(e){alert('Gagal memilih kelompok. Coba lagi.')}
@@ -374,7 +374,7 @@ function resolveConflict(){
  const me=players.find(p=>p.id===uid);if(!me||!(me.rep>0)||lossBusy)return;
  const w=holderOf(me.rep);
  if(w&&w.id!==uid){lossBusy=true;me.rep=0;me.repT=0;
-  db.collection('players').doc(uid).set({rep:0,repT:0,name:'Peserta'},{merge:true}).catch(()=>{}).then(()=>{lossBusy=false});
+  db.collection('players').doc(uid).set({rep:0,repT:0,name:isHost?'Host':'Peserta'},{merge:true}).catch(()=>{}).then(()=>{lossBusy=false});
   alert('Kelompok '+(w.rep)+' sudah dipilih HP lain. Pilih kelompok lain atau tetap tanpa kelompok.')}
 }
 async function chgChar(){const me=players.find(p=>p.id===uid);if(!me)return;const cur=typeof me.ch==='number'?me.ch:h32(uid)%CHARS.length;let n;do{n=Math.floor(Math.random()*CHARS.length)}while(n===cur);me.ch=n;paintLobby();if(db)try{await db.collection('players').doc(uid).set({ch:n},{merge:true})}catch(e){}save()}
@@ -570,7 +570,7 @@ function g5(){
 // ---- final + class board ----
 async function finish(){
  phase='finish';save();playTrack('finish');
- const total=scores.reduce((a,b)=>a+b,0),tt=tms.reduce((a,b)=>a+b,0),repV=((players.find(p=>p.id===uid)||{}).rep)||0,dn=repV?'Kelompok '+repV:'Peserta';
+ const total=scores.reduce((a,b)=>a+b,0),tt=tms.reduce((a,b)=>a+b,0),repV=((players.find(p=>p.id===uid)||{}).rep)||0,dn=repV?'Kelompok '+repV:(isHost?'Host':'Peserta');
  const names=['Cari Kata','TTS','Cocokkan','Mitos/Fakta','Susun Kata'];
  app.innerHTML=`<h1> Skor Akhir</h1><div class="card"><p style="text-align:center;font-weight:900;font-size:20px;color:var(--tx)">${dn}</p><div class="big">${total}</div>
  <div class="stat s5">${scores.map((s,k)=>`<div><b>${s}</b>${names[k]}</div>`).join('')}</div></div>
@@ -583,12 +583,12 @@ async function finish(){
   location.reload()};
  const meP=players.find(p=>p.id===uid);
  const myCh=meP&&typeof meP.ch==='number'?meP.ch:(uid?h32(uid)%CHARS.length:0);
- let rows=[{id:uid||'me',name:dn,total,tt,rep:repV,ch:myCh,me:true}];render(rows,false);
+ let rows=[{id:uid||'me',name:dn,host:isHost,total,tt,rep:repV,ch:myCh,me:true}];render(rows,false);
  try{
   const u=await claude.use('user');db=await claude.use('db');
   if(!db||!u||solo){render(rows,false);return}
   uid=await u.id();
-  await db.collection('scores').doc(uid).set({name:dn,total,tt,rep:repV,s:scores,ch:myCh,t:Date.now()});
+  await db.collection('scores').doc(uid).set({name:dn,host:isHost,total,tt,rep:repV,s:scores,ch:myCh,t:Date.now()});
   let to=setTimeout(()=>render(rows,false),10000);
   db.collection('scores').onSnapshot(sn=>{clearTimeout(to);render(sn.docs.map(d=>({id:d.id,...d.data(),me:d.id===uid})),true)},()=>render(rows,false));
  }catch(e){render(rows,false)}
@@ -600,7 +600,7 @@ function render(rows,live){
  const n=rows.length,avg=n?Math.round(rows.reduce((a,r)=>a+r.total,0)/n):0;
  const hasRep=rows.some(r=>r.rep>0);
  const ranked=hasRep?rows.filter(r=>r.rep>0):rows,others=hasRep?rows.filter(r=>!(r.rep>0)):[];
- const lab=r=>r.rep>0?'Kelompok '+r.rep:'Peserta';
+ const lab=r=>r.rep>0?'Kelompok '+r.rep:(r.host?'Host':'Peserta');
  const top=ranked.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean);
  const pod=order.map(r=>{const rk=ranked.indexOf(r)+1;return `<div class="pod p${rk}"><span class="medal">${['','🥇','🥈','🥉'][rk]}</span><span class="av" style="background:${palFor(r.id)}">${chOf(r)}</span><span class="nm">${esc(lab(r))}</span><span class="ps">${r.total} poin</span>${tmx(r)}${r.me?'<span class="me-tag">kamu</span>':''}<div class="step">${rk}</div></div>`}).join('');
  const row=(r,i)=>`<tr><td>${i}</td><td><span class="av-sm" style="background:${palFor(r.id)}">${chOf(r)}</span>${esc(lab(r))}${r.me?' (kamu)':''}</td><td>${r.total}<br>${tmx(r)}</td></tr>`;
