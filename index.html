@@ -295,6 +295,7 @@ async function intro(){
   name=sv.name;scores=Array.isArray(sv.scores)&&sv.scores.length===NG?sv.scores:zero();tms=Array.isArray(sv.tms)&&sv.tms.length===NG?sv.tms:zero();gi=sv.gi||0;t0=sv.t0||null;docT0=sv.docT0||null;lastMsg=sv.lastMsg||'';lastPts=sv.lastPts||0;prog=sv.prog||null;isHost=sv.isHost||isHost;
   if(sv.uid){join(true)}else{solo=true;restoreSolo(sv.phase)}
   return}
+ if(db&&uid){name='Peserta '+(100+h32(uid)%900);join(false);return}
  app.innerHTML=`<span class="badge">Game Edukasi</span><h1>TOSS TBC: Eradikasi TBC</h1><p>${NG} game seru dengan waktu terbatas di tiap game.</p>
  <div class="minis"><span class="mini" style="--r:-4deg;background:var(--lemon)">🔍 Cari Kata</span><span class="mini" style="--r:3deg;background:var(--mint)">✏️ TTS</span><span class="mini" style="--r:-2deg;background:var(--sky)">📍 Cocokkan</span><span class="mini" style="--r:2deg;background:var(--pink);color:#fff">🧠 Mitos/Fakta</span><span class="mini" style="--r:-3deg;background:var(--grape);color:#fff">🔤 Susun Kata</span></div>
  <div class="card"><b>Isi nama dulu</b><input class="name" id="nm" maxlength="24" placeholder="Nama"><button class="btn" id="go" disabled>Gabung</button><p id="inf">Menyambungkan…</p></div>`;
@@ -309,7 +310,7 @@ function restoreSolo(ph){
  else showRules();
 }
 async function join(restore){
- if(!restore){name=$('#nm').value.trim();if(!name){$('#nm').focus();return}scores=zero();tms=zero();prog=null}
+ if(!restore){const f=$('#nm');if(f)name=f.value.trim();if(!name){if(f){f.focus();return}name='Peserta'}scores=zero();tms=zero();prog=null}
  if(!db||!uid){solo=true;showRules();return}
  const data={name,t:Date.now()};
  if(restore&&restoreCh!=null)data.ch=restoreCh;
@@ -338,7 +339,7 @@ async function join(restore){
 }
 function lobby(){
  phase='lobby';save();playTrack('lobby');
- app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div><div class="card r4" id="grp"></div>`+
+ app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card r4" id="grp"></div><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div>`+
  (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`)+`<div id="chrow" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px"></div>`;
  if(isHost){$('#start').onclick=()=>SES().set({rules:1});
   $('#rst').onclick=async()=>{if(!confirm('Hapus semua pemain & skor lalu mulai sesi baru?'))return;
@@ -355,7 +356,7 @@ function paintGrp(){
  const box=$('#grp');if(!box)return;
  box.innerHTML=`<h2>🏷️ Pilih Kelompokmu</h2><p>Satu kelompok hanya boleh satu HP. Kalau kamu bukan perwakilan kelompok, tidak perlu memilih.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+
   [2,3,4,5].map(g=>{const h=holderOf(g),mine=h&&h.id===uid;
-   return `<button class="btn grp${mine?' on':''}" data-g="${g}" style="margin-top:0;padding:10px"${h&&!mine&&!isHost?' disabled':''}>Kelompok ${g}<small style="display:block;font-weight:700">${h?(mine?'✓ kamu':esc(h.name||'?')):'kosong'}</small></button>`}).join('')+`</div>`;
+   return `<button class="btn grp${mine?' on':''}" data-g="${g}" style="margin-top:0;padding:10px"${h&&!mine&&!isHost?' disabled':''}>Kelompok ${g}<small style="display:block;font-weight:700">${h?(mine?'✓ kamu':'sudah dipakai'):'kosong'}</small></button>`}).join('')+`</div>`;
  box.querySelectorAll('button.grp').forEach(b=>b.onclick=()=>pickGroup(+b.dataset.g));
 }
 async function pickGroup(g){
@@ -601,8 +602,8 @@ function render(rows,live){
  const ranked=hasRep?rows.filter(r=>r.rep>0):rows,others=hasRep?rows.filter(r=>!(r.rep>0)):[];
  const lab=r=>r.rep>0?'Kelompok '+r.rep:(r.name||'?');
  const top=ranked.slice(0,3),order=[top[1],top[0],top[2]].filter(Boolean);
- const pod=order.map(r=>{const rk=ranked.indexOf(r)+1;return `<div class="pod p${rk}"><span class="medal">${['','🥇','🥈','🥉'][rk]}</span><span class="av" style="background:${palFor(r.id)}">${chOf(r)}</span><span class="nm">${esc(lab(r))}</span>${r.rep>0?`<span class="tmx">${esc(r.name||'?')}</span>`:''}<span class="ps">${r.total} poin</span>${tmx(r)}${r.me?'<span class="me-tag">kamu</span>':''}<div class="step">${rk}</div></div>`}).join('');
- const row=(r,i)=>`<tr><td>${i}</td><td><span class="av-sm" style="background:${palFor(r.id)}">${chOf(r)}</span>${esc(lab(r))}${r.rep>0?` <span class="tmx" style="display:inline">(${esc(r.name||'?')})</span>`:''}${r.me?' (kamu)':''}</td><td>${r.total}<br>${tmx(r)}</td></tr>`;
+ const pod=order.map(r=>{const rk=ranked.indexOf(r)+1;return `<div class="pod p${rk}"><span class="medal">${['','🥇','🥈','🥉'][rk]}</span><span class="av" style="background:${palFor(r.id)}">${chOf(r)}</span><span class="nm">${esc(lab(r))}</span><span class="ps">${r.total} poin</span>${tmx(r)}${r.me?'<span class="me-tag">kamu</span>':''}<div class="step">${rk}</div></div>`}).join('');
+ const row=(r,i)=>`<tr><td>${i}</td><td><span class="av-sm" style="background:${palFor(r.id)}">${chOf(r)}</span>${esc(lab(r))}${r.me?' (kamu)':''}</td><td>${r.total}<br>${tmx(r)}</td></tr>`;
  const rest=ranked.slice(3,10);
  b.innerHTML=`<div class="stat"><div><b>${n}/${KELAS}</b>Sudah selesai</div><div><b>${avg}</b>Rata-rata</div><div><b>${n?rows[0].total:0}</b>Tertinggi</div></div>
  <div class="podium">${pod}</div>
