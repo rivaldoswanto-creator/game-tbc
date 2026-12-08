@@ -186,8 +186,8 @@ const zero=()=>Array(NG).fill(0);
 let name='',scores=zero(),tms=zero(),gi=0,left=45,tm=null,db=null,uid=null;
 
 // ---- data ----
-const WORDS=['BATUK','DAHAK','KUMAN','PARU','OBAT','MASKER','SKRINING','SEMBUH','DEMAM','VAKSIN'];
-const SZ=12;
+const WORDS=['BATUK','DAHAK','KUMAN','PARU','OBAT','MASKER','SKRINING','SEMBUH','DEMAM','VAKSIN','TUNTAS','BAKTERI','DARAH','LELAH','ANTIBIOTIK','PENCEGAHAN','PUSKESMAS','DOKTER','SEHAT','MENULAR'];
+const SZ=14;
 const CROSS=[
  {n:6,r:3,c:0,d:'a',a:'ERADIKASI',t:'Menghapus penyakit hingga tidak ada lagi'},
  {n:2,r:0,c:4,d:'d',a:'KERINGAT',t:'Gejala TBC: keluar banyak ... pada malam hari'},
@@ -238,7 +238,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 
 // ---- rules ----
 const RULES=[
- {t:'Game 1: Cari Kata (maksimal 100 poin)',items:['Cari 10 kata tentang TBC di dalam kotak huruf.','Ketuk huruf pertama kata, lalu ketuk huruf terakhirnya.','Kata bisa mendatar, menurun, atau miring, dan bisa terbaca dari depan maupun dari belakang.','Kata yang benar berubah hijau dan dicoret dari daftar. Kata yang salah tidak mengurangi poin.']},
+ {t:'Game 1: Cari Kata (maksimal 200 poin)',items:['Cari 20 kata tentang TBC di dalam kotak huruf.','Ketuk huruf pertama kata, lalu ketuk huruf terakhirnya.','Kata bisa mendatar, menurun, atau miring, dan bisa terbaca dari depan maupun dari belakang.','Kata yang benar berubah hijau dan dicoret dari daftar. Kata yang salah tidak mengurangi poin.']},
  {t:'Game 2: TTS (maksimal 100 poin)',items:['Isi kotak-kotak kosong dengan jawaban yang sesuai petunjuk.','Ketuk kotak untuk memilih, lalu ketik hurufnya.','Jawaban yang benar berubah hijau dan terkunci.','Tekan Backspace di keyboard untuk menghapus huruf, tanpa klik kotaknya dulu.']},
  {t:'Game 3: Cocokkan (maksimal 100 poin)',items:['Cocokkan istilah di kiri dengan penjelasannya di kanan.','Ketuk satu istilah, lalu ketuk penjelasannya.','Pasangan yang benar berubah hijau dan terkunci. Pasangan yang salah tidak mengurangi poin.']},
  {t:'Game 4: Mitos atau Fakta (maksimal 100 poin)',items:['Akan muncul 10 pernyataan tentang TBC, satu per satu.','Ketuk FAKTA jika pernyataan benar, atau MITOS jika pernyataan salah.','Tiap pernyataan hanya punya satu kesempatan, lalu langsung lanjut ke berikutnya.','Setiap jawaban benar mendapat 10 poin. Jawaban salah tidak mengurangi poin.']},
@@ -414,9 +414,12 @@ function g1(){
   (sv.place||[]).forEach(p=>place.push({w:p.w,r:p.r,c:p.c,d:p.d}));
   found=new Set(sv.found||[]);pts=found.size*10;setPts(pts);
  }else{
-  for(const w of WORDS){for(let t=0;t<300;t++){const d=dirs[Math.random()*4|0],r=Math.random()*SZ|0,c=Math.random()*SZ|0,er=r+d[0]*(w.length-1),ec=c+d[1]*(w.length-1);
-   if(er<0||er>=SZ||ec<0||ec>=SZ)continue;let ok=true;for(let k=0;k<w.length;k++){const x=g[r+d[0]*k][c+d[1]*k];if(x&&x!==w[k])ok=false}
-   if(!ok)continue;for(let k=0;k<w.length;k++)g[r+d[0]*k][c+d[1]*k]=w[k];place.push({w,r,c,d});break}}
+  for(let at=0;at<40;at++){
+   for(let r=0;r<SZ;r++)g[r].fill('');place.length=0;
+   for(const w of [...WORDS].sort((x,y)=>y.length-x.length)){for(let t=0;t<400;t++){const d=dirs[Math.random()*4|0],r=Math.random()*SZ|0,c=Math.random()*SZ|0,er=r+d[0]*(w.length-1),ec=c+d[1]*(w.length-1);
+    if(er<0||er>=SZ||ec<0||ec>=SZ)continue;let ok=true;for(let k=0;k<w.length;k++){const x=g[r+d[0]*k][c+d[1]*k];if(x&&x!==w[k])ok=false}
+    if(!ok)continue;for(let k=0;k<w.length;k++)g[r+d[0]*k][c+d[1]*k]=w[k];place.push({w,r,c,d});break}}
+   if(place.length===WORDS.length)break}
   const L='ABCDEFGHIKLMNOPRSTUV';for(let r=0;r<SZ;r++)for(let c=0;c<SZ;c++)if(!g[r][c])g[r][c]=L[Math.random()*L.length|0];
   found=new Set();pts=0;
   saveProg('g1',{grid:gridStr(),place:placeJ(),found:[]});
