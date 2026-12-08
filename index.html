@@ -98,6 +98,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:2px s
 .p2 .step{height:66px;background:#e8e8f0}
 .p3 .step{height:46px;background:#f0b27a}
 .gtag{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5be08f;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:2px 8px;line-height:1.05;text-align:center}
+.grp.on{background:#5be08f;color:var(--ink)}.grp:disabled{background:#d9d0dc;color:var(--mut);opacity:1}
 .gk{font-size:9px;font-weight:900;letter-spacing:.04em}.gn{font-size:18px;font-weight:900}
 @media(min-width:768px){.gtag{flex-direction:row;gap:6px;padding:3px 14px;border-radius:99px}.gk{font-size:12px}.gn{font-size:14px}}
 .tmx{display:block;font-size:11px;font-weight:700;color:var(--mut)}
@@ -314,7 +315,7 @@ async function join(restore){
  if(restore&&restoreCh!=null)data.ch=restoreCh;
  try{await db.collection('players').doc(uid).set(data,{merge:true})}catch(e){solo=true;showRules();return}
  lobby();
- db.collection('players').onSnapshot(sn=>{players=sn.docs.map(d=>({id:d.id,...d.data()}));paintLobby()});
+ db.collection('players').onSnapshot(sn=>{players=sn.docs.map(d=>({id:d.id,...d.data()}));resolveConflict();paintLobby()});
  let first=true;
  let blocked=false;
  let lastRst=null,rstInit=false;
@@ -337,7 +338,7 @@ async function join(restore){
 }
 function lobby(){
  phase='lobby';save();playTrack('lobby');
- app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div>${isHost?`<div class="card r4" id="asg"></div>`:''}`+
+ app.innerHTML=`<h1 class="blink">🕹️ Ruang Tunggu<span class="dots"><i>.</i><i>.</i><i>.</i></span></h1><div class="card"><div class="big" id="cnt"></div><p style="text-align:center">pemain sudah bergabung</p><div class="players" id="pl"></div></div><div class="card r4" id="grp"></div>`+
  (isHost?`<button class="btn" id="start">Mulai untuk semua</button><button class="btn" id="rst" style="background:var(--bad)">Reset sesi baru</button>`:`<p>Menunggu host menekan Mulai…</p>`)+`<div id="chrow" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:12px"></div>`;
  if(isHost){$('#start').onclick=()=>SES().set({rules:1});
   $('#rst').onclick=async()=>{if(!confirm('Hapus semua pemain & skor lalu mulai sesi baru?'))return;
@@ -347,31 +348,34 @@ function lobby(){
 }
 function paintLobby(){const c=$('#cnt');if(!c)return;c.textContent=players.length+'/'+KELAS;$('#pl').innerHTML=players.map(p=>`<div class="pc${p.id===uid?' me':''}"><span class="av" style="background:${palFor(p.id)}">${chOf(p)}</span><span class="nm">${esc(p.name||'?')}</span>${p.rep>0?`<span class="gtag"><span class="gk">KELOMPOK</span><span class="gn">${p.rep}</span></span>`:''}</div>`).join('');
  const meP2=players.find(p=>p.id===uid),cr=$('#chrow');
- if(cr)cr.innerHTML=(meP2&&meP2.rep>0?'<span class="tmx" style="align-self:center">🔒 Nama dikunci (perwakilan)</span>':'<button class="chg" id="chgName">ganti nama</button>')+'<button class="chg" id="chgChar">ganti karakter</button>';const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;const cn=document.querySelector('#chgName');if(cn)cn.onclick=chgName;paintAsg()}
-function paintAsg(){
- const box=$('#asg');if(!box||!isHost)return;
- if(!box.querySelector('select')){
-  box.innerHTML=`<h2>👑 Perwakilan Kelompok</h2><p>Pilih 1 pemain untuk mewakili tiap kelompok penilai (Kelompok 2 sampai 5). Hanya perwakilan yang masuk peringkat (podium memakai nama kelompok). Pemain lain, termasuk Kelompok 1, tetap bisa main.</p>`+
-   [2,3,4,5].map(g=>`<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:800">Kelompok ${g}<select data-g="${g}" style="flex:1;padding:10px;border:3px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper);color:var(--tx)"><option value="">— belum dipilih —</option></select></label>`).join('');
-  box.querySelectorAll('select').forEach(sl=>sl.onchange=()=>assignRep(+sl.dataset.g,sl.value));
- }
- const ids=new Set(players.map(p=>p.id));
- box.querySelectorAll('select').forEach(sl=>{
-  const g=+sl.dataset.g;
-  [...sl.options].forEach(o=>{if(o.value&&!ids.has(o.value))o.remove()});
-  players.forEach(p=>{let o=[...sl.options].find(x=>x.value===p.id);if(!o){o=document.createElement('option');o.value=p.id;sl.appendChild(o)}const nm=p.name||'?';if(o.textContent!==nm)o.textContent=nm});
-  if(document.activeElement!==sl){const h=players.find(p=>p.rep===g);sl.value=h?h.id:''}
- });
+ if(cr)cr.innerHTML='<button class="chg" id="chgChar">ganti karakter</button>';const cc=document.querySelector('#chgChar');if(cc)cc.onclick=chgChar;paintGrp()}
+const repCmp=(a,b)=>((a.repT||0)-(b.repT||0))||(a.id<b.id?-1:1);
+const holderOf=g=>players.filter(p=>p.rep===g).sort(repCmp)[0];
+function paintGrp(){
+ const box=$('#grp');if(!box)return;
+ box.innerHTML=`<h2>🏷️ Pilih Kelompokmu</h2><p>Satu kelompok hanya boleh satu HP. Kalau kamu bukan perwakilan kelompok, tidak perlu memilih.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+
+  [2,3,4,5].map(g=>{const h=holderOf(g),mine=h&&h.id===uid;
+   return `<button class="btn grp${mine?' on':''}" data-g="${g}" style="margin-top:0;padding:10px"${h&&!mine&&!isHost?' disabled':''}>Kelompok ${g}<small style="display:block;font-weight:700">${h?(mine?'✓ kamu':esc(h.name||'?')):'kosong'}</small></button>`}).join('')+`</div>`;
+ box.querySelectorAll('button.grp').forEach(b=>b.onclick=()=>pickGroup(+b.dataset.g));
 }
-async function assignRep(g,id){
+async function pickGroup(g){
+ const me=players.find(p=>p.id===uid);if(!me||!db)return;
+ const h=holderOf(g);
  try{
-  const ops=[];
-  for(const p of players){if(p.rep===g&&p.id!==id)ops.push(db.collection('players').doc(p.id).set({rep:0},{merge:true}))}
-  if(id)ops.push(db.collection('players').doc(id).set({rep:g},{merge:true}));
-  await Promise.all(ops);
- }catch(e){alert('Gagal menyimpan perwakilan. Coba lagi.')}
+  if(h&&h.id===uid){me.rep=0;me.repT=0;paintGrp();await db.collection('players').doc(uid).set({rep:0,repT:0},{merge:true});return}
+  if(h){if(!isHost)return;if(!confirm('Lepas Kelompok '+g+' dari '+(h.name||'?')+'?'))return;await db.collection('players').doc(h.id).set({rep:0,repT:0},{merge:true});return}
+  const t=Date.now();me.rep=g;me.repT=t;paintGrp();
+  await db.collection('players').doc(uid).set({rep:g,repT:t},{merge:true});
+ }catch(e){alert('Gagal memilih kelompok. Coba lagi.')}
 }
-async function chgName(){const me0=players.find(p=>p.id===uid);if(me0&&me0.rep>0){alert('Nama dikunci karena kamu perwakilan kelompok.');return}const nn=(prompt('Nama baru:',name)||'').trim();if(!nn||nn===name)return;name=nn;const me=players.find(p=>p.id===uid);if(me)me.name=nn;paintLobby();if(db)try{await db.collection('players').doc(uid).set({name:nn},{merge:true})}catch(e){}save()}
+let lossBusy=false;
+function resolveConflict(){
+ const me=players.find(p=>p.id===uid);if(!me||!(me.rep>0)||lossBusy)return;
+ const w=holderOf(me.rep);
+ if(w&&w.id!==uid){lossBusy=true;me.rep=0;me.repT=0;
+  db.collection('players').doc(uid).set({rep:0,repT:0},{merge:true}).catch(()=>{}).then(()=>{lossBusy=false});
+  alert('Kelompok '+(w.rep)+' sudah dipilih HP lain. Pilih kelompok lain atau tetap tanpa kelompok.')}
+}
 async function chgChar(){const me=players.find(p=>p.id===uid);if(!me)return;const cur=typeof me.ch==='number'?me.ch:h32(uid)%CHARS.length;let n;do{n=Math.floor(Math.random()*CHARS.length)}while(n===cur);me.ch=n;paintLobby();if(db)try{await db.collection('players').doc(uid).set({ch:n},{merge:true})}catch(e){}save()}
 let rulesShown=false;
 function showRules(){
